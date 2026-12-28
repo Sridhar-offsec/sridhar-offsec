@@ -1214,5 +1214,66 @@
 
     renderAll();
   </script>
+  <!-- Auto-Sync GitHub API Widget -->
+<div id="gh-live-widget" style="position:fixed;bottom:16px;right:16px;z-index:9999;font-family:Inter,system-ui,sans-serif;font-size:12px;">
+  <button id="gh-live-toggle" style="background:#141418;color:#e5e7eb;border:1px solid #27272a;border-radius:999px;padding:8px 14px;cursor:pointer;display:flex;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,0.4);">
+    <span style="width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block;"></span>
+    <span id="gh-live-summary">Syncing GitHub...</span>
+  </button>
+  <div id="gh-live-panel" style="display:none;position:absolute;bottom:44px;right:0;width:280px;background:#141418;color:#e5e7eb;border:1px solid #27272a;border-radius:12px;padding:12px;box-shadow:0 12px 32px rgba(0,0,0,0.5);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;border-bottom:1px solid #27272a;padding-bottom:6px;">
+      <strong style="font-size:12px;">Live GitHub Sync</strong>
+      <span id="gh-live-updated" style="color:#9ca3af;font-size:10px;"></span>
+    </div>
+    <div id="gh-live-stats" style="display:flex;gap:12px;margin-bottom:10px;color:#d1d5db;"></div>
+    <div style="font-size:10px;text-transform:uppercase;color:#9ca3af;margin-bottom:4px;letter-spacing:0.05em;">Recent Activity</div>
+    <ul id="gh-live-events" style="list-style:none;margin:0;padding:0;max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></ul>
+  </div>
+</div>
+
+<script>
+(async function loadTrackerData() {
+  const summaryEl = document.getElementById("gh-live-summary");
+  const updatedEl = document.getElementById("gh-live-updated");
+  const statsEl = document.getElementById("gh-live-stats");
+  const eventsEl = document.getElementById("gh-live-events");
+  const toggleBtn = document.getElementById("gh-live-toggle");
+  const panelEl = document.getElementById("gh-live-panel");
+
+  toggleBtn.addEventListener("click", () => {
+    panelEl.style.display = panelEl.style.display === "none" ? "block" : "none";
+  });
+
+  try {
+    const res = await fetch("./data.json?t=" + Date.now());
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+
+    const repos = data.github?.public_repos ?? 0;
+    const followers = data.github?.followers ?? 0;
+
+    summaryEl.textContent = `GitHub: ${repos} repos · ${followers} followers`;
+    updatedEl.textContent = data.last_updated || "";
+    statsEl.innerHTML = `
+      <span>Repos: <strong>${repos}</strong></span>
+      <span>Followers: <strong>${followers}</strong></span>
+    `;
+
+    const events = data.recent_events || [];
+    if (events.length === 0) {
+      eventsEl.innerHTML = `<li style="color:#9ca3af;">No recent public events yet.</li>`;
+    } else {
+      eventsEl.innerHTML = events.slice(0, 6).map(e => `
+        <li style="background:#0a0a0c;border:1px solid #27272a;border-radius:6px;padding:6px 8px;">
+          <div style="color:#e5e7eb;font-weight:500;">${(e.type || "Event").replace("Event", "")}</div>
+          <div style="color:#9ca3af;font-size:10px;">${e.repo || ""} · ${e.date || ""}</div>
+        </li>
+      `).join("");
+    }
+  } catch (err) {
+    summaryEl.textContent = "Sync pending (check data.json)";
+  }
+})();
+</script>
 </body>
 </html>
