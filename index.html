@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SRIDHAR_OFFSEC | Command Center</title>
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0A0A0C',
+            surface: '#141418',
+            surfaceHover: '#1A1A20',
+            hairline: '#27272A',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Crisp minimalist scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    .dark ::-webkit-scrollbar-track { background: #0A0A0C; }
+    .dark ::-webkit-scrollbar-thumb { background: #27272A; border-radius: 3px; }
+    .dark ::-webkit-scrollbar-thumb:hover { background: #3F3F46; }
+    ::-webkit-scrollbar-track { background: #F4F4F5; }
+    ::-webkit-scrollbar-thumb { background: #D4D4D8; border-radius: 3px; }
+
+    /* Subtle panel transitions */
+    .view-fade { animation: viewFade 0.18s ease-out; }
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hairline grid dot background subtle accent */
+    .dark body {
+      background-color: #0A0A0C;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    body {
+      background-color: #FAFAFA;
+      background-image: radial-gradient(rgba(0, 0, 0, 0.035) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Custom minimalist checkbox */
+    input[type="checkbox"].bento-check {
+      appearance: none;
+      width: 1rem;
+      height: 1rem;
+      border-radius: 4px;
+      border: 1px solid #52525B;
+      background: transparent;
+      display: inline-grid;
+      place-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.12s ease;
+    }
+    .dark input[type="checkbox"].bento-check:checked {
+      background: #10B981;
+      border-color: #10B981;
+    }
+    input[type="checkbox"].bento-check:checked {
+      background: #059669;
+      border-color: #059669;
+    }
+    input[type="checkbox"].bento-check::before {
+      content: "";
+      width: 0.55rem;
+      height: 0.55rem;
+      transform: scale(0);
+      transition: 100ms transform ease-in-out;
+      box-shadow: inset 1em 1em #FFFFFF;
+      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+    }
+    input[type="checkbox"].bento-check:checked::before {
+      transform: scale(1);
+    }
+
+    /* Collapsible chevron rotation */
+    .accordion-content { display: none; }
+    .accordion-open .accordion-content { display: block; }
+    .accordion-open .accordion-chevron { transform: rotate(90deg); }
+  </style>
+</head>
+<body class="text-zinc-900 dark:text-zinc-100 font-sans antialiased min-h-screen transition-colors duration-200">
+
+  <!-- ==================== TOP COMMAND BAR ==================== -->
+  <header class="sticky top-0 z-40 border-b border-zinc-200 dark:border-hairline bg-white/80 dark:bg-obsidian/80 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <!-- Upper Row: Brand, Search, Theme -->
+      <div class="h-14 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="flex items-center gap-2 font-mono font-semibold text-sm tracking-tight text-zinc-900 dark:text-zinc-100">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]"></span>
+            <span>SRIDHAR_OFFSEC</span>
+          </div>
+          <span class="hidden lg:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono border border-zinc-200 dark:border-hairline text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-surface">
+            Learn. Break. Document. Repeat.
+          </span>
+        </div>
+
+        <!-- Global Ctrl+K Search Trigger -->
+        <div class="flex items-center gap-2.5">
+          <button id="openSearchBtn" class="flex items-center gap-2.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-hairline bg-zinc-50 dark:bg-surface hover:bg-zinc-100 dark:hover:bg-surfaceHover text-xs text-zinc-500 dark:text-zinc-400 transition w-40 sm:w-64 justify-between">
+            <span class="flex items-center gap-2 truncate">
+              <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+              </svg>
+              <span class="truncate">Search docs, labs...</span>
+            </span>
+            <kbd class="hidden sm:inline-block font-mono text-[10px] px-1.5 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-obsidian text-zinc-500">Ctrl K</kbd>
+          </button>
+
+          <!-- Theme Toggle -->
+          <button id="themeToggleBtn" class="p-2 rounded-lg border border-zinc-200 dark:border-hairline bg-zinc-50 dark:bg-surface hover:bg-zinc-100 dark:hover:bg-surfaceHover text-zinc-600 dark:text-zinc-400 transition" aria-label="Toggle Light/Dark Mode" title="Toggle theme">
+            <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+            </svg>
+            <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Lower Row: View Switcher Tabs -->
+      <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar -mb-px">
+        <button data-view="overview" class="tab-btn whitespace-nowrap px-3 py-2.5 text-xs font-medium border-b-2 transition border-zinc-900 dark:border-zinc-100 text-zinc-900 dark:text-zinc-100">
+          Overview
+        </button>
+        <button data-view="roadmap" class="tab-btn whitespace-nowrap px-3 py-2.5 text-xs font-medium border-b-2 transition border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 flex items-center gap-1.5">
+          <span>PEH Roadmap</span>
+          <span id="navPehPct" class="font-mono text-[10px] px-1.5 py-0.2 rounded bg-zinc-200/70 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">0%</span>
+        </button>
+        <button data-view="kb" class="tab-btn whitespace-nowrap px-3 py-2.5 text-xs font-medium border-b-2 transition border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200">
+          Knowledge Base
+        </button>
+        <button data-view="writeups" class="tab-btn whitespace-nowrap px-3 py-2.5 text-xs font-medium border-b-2 transition border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200">
+          Write-Ups
+        </button>
+        <button data-view="log" class="tab-btn whitespace-nowrap px-3 py-2.5 text-xs font-medium border-b-2 transition border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200">
+          Study Log
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 pb-16">
+
+    <!-- ==================== VIEW 1: BENTO OVERVIEW ==================== -->
+    <section id="view-overview" class="view-panel view-fade">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+
+        <!-- 1. HERO STATUS CARD (8 cols) -->
+        <div class="md:col-span-8 bg-white dark:bg-surface border border-zinc-200 dark:border-hairline rounded-2xl p-6 flex flex-col justify-between gap-6">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  Active Rebuild
+                </span>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-hairline">
+                  CEH Practical (2021)
+                </span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+                Sr. IT Admin → Offensive Security
+              </h1>
+              <p class="text-sm text-zinc-500 dark:text-zinc-400 max-w-xl">
+                Leveraging real enterprise Active Directory &amp; Windows infrastructure experience to master penetration testing. Currently focused on <span class="text-zinc-900 dark:text-zinc-200 font-medium">TCM Security — PEH (Active Directory Lab)</span>.
+              </p>
+            </div>
+            <div class="flex flex-row sm:flex-col items-end gap-1 flex-shrink-0">
+              <span id="heroPercent" class="text-4xl font-semibold font-mono tracking-tight text-zinc-900 dark:text-zinc-100">0%</span>
+              <span id="heroTaskCount" class="text-xs font-mono text-zinc-500">0 / 0 tasks</span>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs font-mono text-zinc-500">
+              <span>PEH Course Completion</span>
+              <button data-goto="roadmap" class="goto-btn text-cyan-600 dark:text-cyan-400 hover:underline">Open roadmap →</button>
+            </div>
+            <div class="w-full h-2 rounded-full bg-zinc-100 dark:bg-zinc-900 overflow-hidden border border-zinc-200/80 dark:border-hairline">
+              <div id="heroBar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. QUICK FOCUS TIMER (4 cols) -->
+        <div class="md:col-span-4 bg-white dark:bg-surface border border-zinc-200 dark:border-hairline rounded-2xl p-6 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-cyan-500"></span>
+              <h2 class="text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Focus Timer</h2>
+            </div>
+            <div class="flex items-center gap-1 bg-zinc-100 dark:bg-obsidian p-0.5 rounded-lg border border-zinc-200 dark:border-hairline">
+              <button data-min="25" class="timer-preset px-2 py-0.5 text-[11px] font-mono rounded-md bg-white dark:bg-surface text-zinc-900 dark:text-zinc-100 shadow-sm">25m</button>
+              <button data-min="45" class="timer-preset px-2 py-0.5 text-[11px] font-mono rounded-md text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200">45m</button>
+              <button data-min="60" class="timer-preset px-2 py-0.5 text-[11px] font-mono rounded-md text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200">60m</button>
+            </div>
+          </div>
+
+          <div class="text-center py-2">
+            <div id="timerDisplay" class="text-5xl font-mono font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 tabular-nums">25:00</div>
+            <p id="timerStatus" class="text-[11px] font-mono text-zinc-500 mt-1">Ready for deep lab work</p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="timerToggleBtn" class="flex-1 py-2 px-3 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90 transition">
+              Start Focus
+            </button>
+            <button id="timerResetBtn" class="py-2 px-3 rounded-lg border border-zinc-200 dark:border-hairline text-xs font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-surfaceHover transition">
+              Reset
+            </button>
+            <button id="timerLogBtn" title="Log session to Study Log" class="py-2 px-3 rounded-lg border border-zinc-200 dark:border-hairline text-xs font-medium text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 transition">
+              + Log
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. 12-WEEK STUDY ACTIVITY HEATMAP (7 cols) -->
+        <div class="md:col-span-7 bg-white dark:bg-surface border border-zinc-200 dark:border-hairline rounded-2xl p-6 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">12-Week Study Consistency</h2>
+              <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Click any square to cycle intensity &bull; <span id="totalHoursInline" class="font-mono text-zinc-700 dark:text-zinc-300">0</span> hrs logged</p>
+            </div>
+            <div class="flex items-center gap-1 text-[10px] font-mono text-zinc-500">
+              <span>Less</span>
+              <span class="w-2.5 h-2.5 rounded-[2px] bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200/60 dark:border-zinc-700/40"></span>
+              <span class="w-2.5 h-2.5 rounded-[2px] bg-emerald-200 dark:bg-emerald-950"></span>
+              <span class="w-2.5 h-2.5 rounded-[2px] bg-emerald-400 dark:bg-emerald-700"></span>
+              <span class="w-2.5 h-2.5 rounded-[2px] bg-emerald-600 dark:bg-emerald-500"></span>
+              <span>More</span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto pb-1">
+            <div id="heatmapGrid" class="grid grid-flow-col grid-rows-7 gap-1.5 w-max">
+              <!-- Populated by JS (12 weeks x 7 days = 84 squares) -->
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-[11px] font-mono text-zinc-500 pt-2 border-t border-zinc-100 dark:border-hairline">
+            <span>Oct 2026</span>
+            <span>Nov 2026</span>
+            <span>Dec 2026</span>
+          </div>
+        </div>
+
+        <!-- 4. CORE SKILL METERS (5 cols) -->
+        <div class="md:col-span-5 bg-white dark:bg-surface border border-zinc-200 dark:border-hairline rounded-2xl p-6 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Core Skill Meters</h2>
+            <span class="text-[11px] font-mono text-zinc-500">Live sync</span>
+          </div>
+          <div id="overviewSkills" class="space-y-3.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- 5. RECENT WRITE-UPS QUICK ACCESS (6 cols) -->
+        <div class="md:col-span-6 bg-white dark:bg-surface border border-zinc-200 dark:border-hairline rounded-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Recent Write-Ups</h2>
+            <button data-goto="writeups" class="goto-btn text-xs font-mono text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition">View all →</button>
+          </div>
+          <div id="overviewWriteups" class="space-y-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- 6. CHEAT SHEET QUICK ACCESS (6 cols) -->
+        <div class="md:col-span-6 bg-white dark:bg-surface border border-zinc-200 dark:border-hairline rounded-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Quick Cheat Sheets</h2>
+            <button data-goto="kb" class="goto-btn text-xs font-mono text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition">Knowledge Base →</button>
+          </div>
+          <div id="overviewCheatSheets" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: PEH ROADMAP ==================== -->
+    <section id="view-roadmap" class="view-panel hidden view-fade space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-semibold tracking-tight">PEH Roadmap</h1>
+          <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">TCM Security Practical Ethical Hacking — collapsible modules with personal lab notes.</p>
+        </div>
+        <div class="flex items-center gap-3 text-xs font-mono">
+          <button id="expandAllBtn" class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-hairline bg-white dark:bg-surface hover:bg-zinc-50 dark:hover:bg-surfaceHover transition">Expand All</button>
+          <button id="collapseAllBtn" class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-hairline bg-white dark:bg-surface hover:bg-zinc-50 dark:hover:bg-surfaceHover transition">Collapse All</button>
+        </div>
+      </div>
+
+      <div id="roadmapContainer" class="space-y-3">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: KNOWLEDGE BASE ==================== -->
+    <section id="view-kb" class="view-panel hidden view-fade space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-semibold tracking-tight">Knowledge Base</h1>
+          <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">Copy-ready commands organized by domain.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5" id="kbFilters">
+          <!-- Category Filter Pills populated by JS -->
+        </div>
+      </div>
+
+      <div id="kbGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: WRITE-UPS ==================== -->
+    <section id="view-writeups" class="view-panel hidden view-fade space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-semibold tracking-tight">Lab Write-Ups</h1>
+          <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">Step-by-step walkthroughs, attack chains, and defensive mitigations.</p>
+        </div>
+        <button id="openAddWuBtn" class="self-start sm:self-auto px-4 py-2 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90 transition">
+          + New Write-Up
+        </button>
+      </div>
+
+      <div id="writeupsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: STUDY LOG ==================== -->
+    <section id="view-log" class="view-panel hidden view-fade space-y-6">
+      <div>
+        <h1 class="text-2xl font-semibold tracking-tight">Study Log</h1>
+        <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">Track daily lab hours, topics, and key takeaways.</p>
+      </div>
+
+      <form id="studyLogForm" class="bg-white dark:bg-surface border border-zinc-200 dark:border-hairline rounded-2xl p-5 grid grid-cols-1 sm:grid-cols-12 gap-3">
+        <div class="sm:col-span-2">
+          <label class="block text-[11px] font-mono text-zinc-500 mb-1">Date</label>
+          <input type="date" id="logDate" required class="w-full bg-zinc-50 dark:bg-obsidian border border-zinc-200 dark:border-hairline rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-cyan-500" />
+        </div>
+        <div class="sm:col-span-4">
+          <label class="block text-[11px] font-mono text-zinc-500 mb-1">Topic / Lab</label>
+          <input type="text" id="logTopic" required placeholder="e.g., PEH AD Lab - SMB Relay" class="w-full bg-zinc-50 dark:bg-obsidian border border-zinc-200 dark:border-hairline rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-cyan-500" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-[11px] font-mono text-zinc-500 mb-1">Duration (hrs)</label>
+          <input type="number" id="logHours" step="0.25" min="0.25" max="16" required placeholder="1.5" class="w-full bg-zinc-50 dark:bg-obsidian border border-zinc-200 dark:border-hairline rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-cyan-500" />
+        </div>
+        <div class="sm:col-span-4 flex flex-col justify-end">
+          <button type="submit" class="w-full py-2 px-4 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90 transition">
+            Log Study Session
+          </button>
+        </div>
+        <div class="sm:col-span-12">
+          <label class="block text-[11px] font-mono text-zinc-500 mb-1">Key Takeaway</label>
+          <input type="text" id="logTakeaway" required placeholder="What clicked today? Commands learned or defenses noted..." class="w-full bg-zinc-50 dark:bg-obsidian border border-zinc-200 dark:border-hairline rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-cyan-500" />
+        </div>
+      </form>
+
+      <div class="bg-white dark:bg-surface border border-zinc-200 dark:border-hairline rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-zinc-50 dark:bg-obsidian border-b border-zinc-200 dark:border-hairline text-zinc-500 font-mono">
+              <tr>
+                <th class="px-5 py-3 font-medium">Date</th>
+                <th class="px-5 py-3 font-medium">Topic</th>
+                <th class="px-5 py-3 font-medium text-right">Hours</th>
+                <th class="px-5 py-3 font-medium">Key Takeaway</th>
+                <th class="px-5 py-3 font-medium text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="studyLogTableBody" class="divide-y divide-zinc-100 dark:divide-hairline">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== CTRL+K GLOBAL SEARCH MODAL ==================== -->
+  <div id="searchModal" class="fixed inset-0 z-50 hidden items-start justify-center pt-[12vh] bg-black/50 dark:bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-xl bg-white dark:bg-surface border border-zinc-200 dark:border-hairline rounded-2xl shadow-2xl overflow-hidden">
+      <div class="flex items-center gap-3 px-4 py-3 border-b border-zinc-200 dark:border-hairline">
+        <svg class="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+        </svg>
+        <input id="globalSearchInput" type="text" placeholder="Search PEH modules, commands, write-ups..." class="flex-1 bg-transparent text-sm focus:outline-none text-zinc-900 dark:text-zinc-100 placeholder-zinc-400" />
+        <button id="closeSearchBtn" class="text-[10px] font-mono px-1.5 py-0.5 rounded border border-zinc-200 dark:border-hairline text-zinc-500">ESC</button>
+      </div>
+      <div id="searchResults" class="max-h-80 overflow-y-auto p-2 space-y-1">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADD WRITE-UP MODAL ==================== -->
+  <div id="addWuModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 dark:bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg bg-white dark:bg-surface border border-zinc-200 dark:border-hairline rounded-2xl p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold">New Lab Write-Up</h3>
+        <button id="closeAddWuBtn" class="text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 text-sm">✕</button>
+      </div>
+      <form id="addWuForm" class="space-y-3">
+        <input id="wuTitle" required placeholder="Title (e.g., PEH AD Lab: Kerberoasting)" class="w-full bg-zinc-50 dark:bg-obsidian border border-zinc-200 dark:border-hairline rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-cyan-500" />
+        <div class="grid grid-cols-2 gap-3">
+          <input id="wuDate" type="date" required class="w-full bg-zinc-50 dark:bg-obsidian border border-zinc-200 dark:border-hairline rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-cyan-500" />
+          <input id="wuTags" placeholder="Tags (AD, Impacket, Lab)" class="w-full bg-zinc-50 dark:bg-obsidian border border-zinc-200 dark:border-hairline rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-cyan-500" />
+        </div>
+        <input id="wuSummary" required placeholder="One-line summary..." class="w-full bg-zinc-50 dark:bg-obsidian border border-zinc-200 dark:border-hairline rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-cyan-500" />
+        <textarea id="wuContent" rows="6" required placeholder="Markdown / walkthrough notes, commands, and remediation..." class="w-full bg-zinc-50 dark:bg-obsidian border border-zinc-200 dark:border-hairline rounded-lg px-3 py-2 text-xs font-mono focus:outline-none focus:border-cyan-500"></textarea>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" id="cancelAddWuBtn" class="px-4 py-2 text-xs rounded-lg border border-zinc-200 dark:border-hairline text-zinc-600 dark:text-zinc-400">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-xs rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 font-semibold">Publish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== READ WRITE-UP MODAL ==================== -->
+  <div id="readWuModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 dark:bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-2xl max-h-[85vh] flex flex-col bg-white dark:bg-surface border border-zinc-200 dark:border-hairline rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-zinc-200 dark:border-hairline flex items-start justify-between gap-4">
+        <div>
+          <div id="readerTags" class="flex flex-wrap gap-1.5 mb-1.5"></div>
+          <h3 id="readerTitle" class="text-lg font-semibold"></h3>
+          <p id="readerDate" class="text-[11px] font-mono text-zinc-500 mt-0.5"></p>
+        </div>
+        <button id="closeReadWuBtn" class="text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 p-1">✕</button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4">
+        <p id="readerSummary" class="text-xs text-zinc-600 dark:text-zinc-300 bg-zinc-50 dark:bg-obsidian border border-zinc-200 dark:border-hairline rounded-lg p-3"></p>
+        <pre id="readerContent" class="text-xs font-mono whitespace-pre-wrap leading-relaxed text-zinc-800 dark:text-zinc-200 bg-zinc-50 dark:bg-obsidian border border-zinc-200 dark:border-hairline rounded-lg p-4"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subtle Footer -->
+  <footer class="border-t border-zinc-200 dark:border-hairline py-6 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] font-mono text-zinc-500">
+      <span>SRIDHAR_OFFSEC &bull; Local-first Command Center (Saved in localStorage)</span>
+      <button id="resetAllBtn" class="hover:text-rose-500 transition underline underline-offset-2">Reset demo data</button>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-mono px-3.5 py-2 rounded-lg shadow-lg"></div>
+
+  <script>
+    const STORAGE_KEY = 'sridhar_bento_offsec_v1';
+    const THEME_KEY = 'sridhar_bento_theme';
+
+    const KB_ITEMS = [
+      {
+        id: 'kb-nmap',
+        title: 'Nmap Enumeration',
+        category: 'Nmap',
+        desc: 'Standard full-port service and default script scanning.',
+        code: `# All TCP ports, scripts, version detection\nnmap -p- -sC -sV -oA full_tcp 10.10.10.10\n\n# Fast top 1000 discovery\nnmap -T4 --open -sV 192.168.10.0/24`
+      },
+      {
+        id: 'kb-ad',
+        title: 'BloodHound & NetExec',
+        category: 'Active Directory',
+        desc: 'Enumerate domain ACLs, shares, and attack paths.',
+        code: `# BloodHound Python collector\nbloodhound-python -u fcastle -p 'Password123!' -ns 192.168.10.10 -d marvel.local -c All\n\n# List SMB shares across subnet\nnxc smb 192.168.10.0/24 -u fcastle -p 'Password123!' --shares`
+      },
+      {
+        id: 'kb-kerb',
+        title: 'Kerberoasting (Impacket)',
+        category: 'Active Directory',
+        desc: 'Pull TGS tickets for SPN accounts and crack offline.',
+        code: `# Request service ticket hashes\nimpacket-GetUserSPNs marvel.local/fcastle:'Password123!' -dc-ip 192.168.10.10 -request -outputfile kerb.txt\n\n# Crack with Hashcat (mode 13100)\nhashcat -m 13100 kerb.txt /usr/share/wordlists/rockyou.txt`
+      },
+      {
+        id: 'kb-linux',
+        title: 'Linux PrivEsc Checks',
+        category: 'Linux PrivEsc',
+        desc: 'Quick manual triage before automated scripts.',
+        code: `# Check sudo rights\nsudo -l\n\n# Find SUID binaries\nfind / -perm -u=s -type f 2>/dev/null\n\n# Inspect cron jobs\ncat /etc/crontab`
+      },
+      {
+        id: 'kb-ps',
+        title: 'PowerShell AD Triage',
+        category: 'PowerShell',
+        desc: 'Native AD enumeration without extra binaries.',
+        code: `# Find accounts with SPNs set\nGet-ADUser -Filter {ServicePrincipalName -ne "$null"} -Properties ServicePrincipalName\n\n# Check Domain Admins group\nGet-ADGroupMember -Identity "Domain Admins"`
+      }
+    ];
+
+    function buildDefaultHeatmap() {
+      // 84 days (12 weeks) realistic activity pattern
+      const arr = [];
+      for (let i = 0; i < 84; i++) {
+        if (i > 76) arr.push(i % 2 === 0 ? 3 : 2);
+        else if (i > 55) arr.push((i * 7) % 4 === 0 ? 0 : ((i % 3) + 1));
+        else arr.push((i * 3) % 5 === 0 ? 2 : ((i % 4 === 0) ? 1 : 0));
+      }
+      return arr;
+    }
+
+    const DEFAULT_STATE = {
+      heatmap: buildDefaultHeatmap(),
+      roadmap: [
+        {
+          id: 'rm-1',
+          title: 'Networking & Linux Refresh',
+          tag: 'Skim/1.5x',
+          skill: 'net',
+          open: false,
+          items: [
+            { id: 'r1-1', text: 'TCP/IP, subnetting & common enterprise ports', done: true, note: 'Strong baseline from IT Admin role.' },
+            { id: 'r1-2', text: 'Kali Linux CLI, file permissions & Bash scripting', done: true, note: '' },
+            { id: 'r1-3', text: 'Python sockets & simple port scanner refresher', done: false, note: '' }
+          ]
+        },
+        {
+          id: 'rm-2',
+          title: 'Mid-Course Capstone',
+          tag: 'Core',
+          skill: 'enum',
+          open: false,
+          items: [
+            { id: 'r2-1', text: 'Enumerate target VM with Nmap & Gobuster', done: true, note: 'Saved full_tcp scan output.' },
+            { id: 'r2-2', text: 'Exploit initial vulnerability for foothold', done: false, note: '' },
+            { id: 'r2-3', text: 'Escalate privileges and document path', done: false, note: '' }
+          ]
+        },
+        {
+          id: 'rm-3',
+          title: 'Active Directory Lab Setup',
+          tag: 'High ROI',
+          skill: 'ad',
+          open: true,
+          items: [
+            { id: 'r3-1', text: 'Deploy Windows Server DC (MARVEL.local)', done: true, note: 'Using VMware Host-Only adapter.' },
+            { id: 'r3-2', text: 'Join 2 Windows workstations to domain', done: true, note: 'ThePunisher & SpiderMan VMs ready.' },
+            { id: 'r3-3', text: 'Configure SPN service account & test GPOs', done: false, note: 'Need to add SQLService SPN.' }
+          ]
+        },
+        {
+          id: 'rm-4',
+          title: 'AD Initial Attack Vectors',
+          tag: 'High ROI',
+          skill: 'ad',
+          open: true,
+          items: [
+            { id: 'r4-1', text: 'LLMNR / NBT-NS Poisoning with Responder', done: true, note: 'Captured NTLMv2 hash; tested GPO fix.' },
+            { id: 'r4-2', text: 'SMB Relay with Impacket ntlmrelayx', done: false, note: '' },
+            { id: 'r4-3', text: 'IPv6 DNS takeover & WPAD concepts', done: false, note: '' }
+          ]
+        },
+        {
+          id: 'rm-5',
+          title: 'AD Post-Exploitation',
+          tag: 'High ROI',
+          skill: 'ad',
+          open: false,
+          items: [
+            { id: 'r5-1', text: 'BloodHound collection & attack path mapping', done: false, note: '' },
+            { id: 'r5-2', text: 'Kerberoasting & offline Hashcat cracking', done: false, note: '' },
+            { id: 'r5-3', text: 'Pass-the-Hash & lateral movement', done: false, note: '' }
+          ]
+        },
+        {
+          id: 'rm-6',
+          title: 'Web App Basics',
+          tag: 'Core',
+          skill: 'web',
+          open: false,
+          items: [
+            { id: 'r6-1', text: 'Burp Suite intercept & repeater basics', done: false, note: '' },
+            { id: 'r6-2', text: 'OWASP Top 10 (SQLi, XSS, IDOR) walkthrough', done: false, note: '' }
+          ]
+        },
+        {
+          id: 'rm-7',
+          title: 'Wireless & Reporting',
+          tag: 'Core',
+          skill: 'report',
+          open: false,
+          items: [
+            { id: 'r7-1', text: 'WPA2 4-way handshake review', done: false, note: '' },
+            { id: 'r7-2', text: 'Write final PEH executive & remediation report', done: false, note: '' }
+          ]
+        }
+      ],
+      writeups: [
+        {
+          id: 'wu-1',
+          title: 'PEH Active Directory Lab Build',
+          date: '2026-12-26',
+          tags: ['Active Directory', 'Lab Setup'],
+          summary: 'Setting up an isolated Windows Server DC and two workstations for realistic internal pentesting practice.',
+          content: `## Objective\nBuild a clean, isolated Active Directory lab (MARVEL.local) mirroring corporate infrastructure.\n\n## Steps\n1. Deployed Windows Server 2022 and promoted to Domain Controller.\n2. Joined two Windows workstations on an isolated virtual subnet.\n3. Created standard domain accounts and prepared service accounts for Kerberoasting.\n\n## Defensive Note\nKeep domain admin accounts out of daily workstation logins to reduce credential exposure.`
+        },
+        {
+          id: 'wu-2',
+          title: 'Responder LLMNR Poisoning',
+          date: '2026-12-28',
+          tags: ['AD Attacks', 'Responder', 'LLMNR'],
+          summary: 'Capturing NTLMv2 hashes by poisoning fallback broadcast name resolution requests.',
+          content: `## Command\nsudo responder -I eth0 -dwv\n\n## Observation\nWhen DNS fails to resolve a mistyped share, Windows broadcasts an LLMNR query. Responder replies and captures the NTLMv2 challenge/response.\n\n## Mitigation (GPO)\nComputer Configuration > Administrative Templates > Network > DNS Client > Turn off multicast name resolution = Enabled.`
+        }
+      ],
+      logs: [
+        { date: '2026-12-28', topic: 'PEH AD Lab: Responder & LLMNR', hours: 1.5, takeaway: 'Captured NTLMv2 hash; documented GPO hardening steps.' },
+        { date: '2026-12-26', topic: 'AD Lab DC & Workstations', hours: 2.0, takeaway: 'Built isolated virtual network with AD DS.' },
+        { date: '2026-12-24', topic: 'Nmap & Enumeration Refresh', hours: 1.0, takeaway: 'Reviewed -p- -sC -sV workflow.' }
+      ]
+    };
+
+    let state = loadState();
+    let activeKbCategory = 'All';
+
+    function loadState() {
+      try {
+        const s = localStorage.getItem(STORAGE_KEY);
+        if (s) return JSON.parse(s);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.add('hidden'), 2000);
+    }
+
+    function copyToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        toast('Copied!');
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // ==================== THEME ====================
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved === 'light') document.documentElement.classList.remove('dark');
+      else document.documentElement.classList.add('dark');
+    }
+    initTheme();
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+    });
+
+    // ==================== NAVIGATION ====================
+    function switchView(name) {
+      document.querySelectorAll('.view-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`view-${name}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        if (b.dataset.view === name) {
+          b.classList.remove('border-transparent', 'text-zinc-500');
+          b.classList.add('border-zinc-900', 'dark:border-zinc-100', 'text-zinc-900', 'dark:text-zinc-100');
+        } else {
+          b.classList.add('border-transparent', 'text-zinc-500');
+          b.classList.remove('border-zinc-900', 'dark:border-zinc-100', 'text-zinc-900', 'dark:text-zinc-100');
+        }
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+    document.querySelectorAll('.goto-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.goto));
+    });
+
+    // ==================== STATS & RENDER ====================
+    function getStats() {
+      let total = 0, done = 0;
+      const skills = { ad: { t: 0, d: 0 }, net: { t: 0, d: 0 }, enum: { t: 0, d: 0 }, web: { t: 0, d: 0 }, report: { t: 0, d: 0 } };
+      state.roadmap.forEach(m => {
+        m.items.forEach(i => {
+          total++;
+          if (i.done) done++;
+          if (skills[m.skill]) {
+            skills[m.skill].t++;
+            if (i.done) skills[m.skill].d++;
+          }
+        });
+      });
+      return { total, done, pct: total ? Math.round((done / total) * 100) : 0, skills };
+    }
+
+    function renderOverview() {
+      const { total, done, pct, skills } = getStats();
+      document.getElementById('navPehPct').textContent = `${pct}%`;
+      document.getElementById('heroPercent').textContent = `${pct}%`;
+      document.getElementById('heroTaskCount').textContent = `${done} / ${total} tasks`;
+      document.getElementById('heroBar').style.width = `${pct}%`;
+
+      const hrs = state.logs.reduce((s, l) => s + Number(l.hours || 0), 0);
+      document.getElementById('totalHoursInline').textContent = hrs % 1 === 0 ? hrs : hrs.toFixed(2);
+
+      // Heatmap
+      const hm = document.getElementById('heatmapGrid');
+      const levelClasses = [
+        'bg-zinc-100 dark:bg-zinc-800/80 border-zinc-200/60 dark:border-zinc-700/40',
+        'bg-emerald-200 dark:bg-emerald-950 border-emerald-300/50 dark:border-emerald-900',
+        'bg-emerald-400 dark:bg-emerald-700 border-emerald-500/50 dark:border-emerald-600',
+        'bg-emerald-600 dark:bg-emerald-500 border-emerald-700/50 dark:border-emerald-400'
+      ];
+      hm.innerHTML = state.heatmap.map((lvl, idx) =>
+        `<button data-hm="${idx}" title="Click to update study activity" class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-[3px] border transition hover:scale-110 ${levelClasses[lvl] || levelClasses[0]}"></button>`
+      ).join('');
+      hm.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.hm);
+          state.heatmap[i] = (state.heatmap[i] + 1) % 4;
+          saveState();
+          renderOverview();
+        });
+      });
+
+      // Skill meters
+      const calc = (base, key) => {
+        const s = skills[key];
+        if (!s || !s.t) return base;
+        return Math.min(100, Math.round(base + (s.d / s.t) * (100 - base)));
+      };
+      const meterList = [
+        { label: 'Active Directory', val: calc(35, 'ad'), color: 'bg-emerald-500' },
+        { label: 'Networking & Linux', val: calc(45, 'net'), color: 'bg-cyan-500' },
+        { label: 'Enumeration', val: calc(30, 'enum'), color: 'bg-sky-500' },
+        { label: 'Web App Basics', val: calc(15, 'web'), color: 'bg-zinc-500 dark:bg-zinc-400' },
+        { label: 'Reporting', val: Math.min(100, 25 + state.writeups.length * 15), color: 'bg-teal-500' }
+      ];
+      document.getElementById('overviewSkills').innerHTML = meterList.map(m => `
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="font-medium text-zinc-700 dark:text-zinc-300">${m.label}</span>
+            <span class="font-mono text-zinc-500">${m.val}%</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-900 overflow-hidden">
+            <div class="h-full ${m.color} rounded-full transition-all duration-300" style="width:${m.val}%"></div>
+          </div>
+        </div>
+      `).join('');
+
+      // Recent Write-ups
+      document.getElementById('overviewWriteups').innerHTML = state.writeups.slice(0, 3).map(w => `
+        <button data-read="${w.id}" class="ov-read-btn w-full text-left p-3 rounded-xl border border-zinc-200/80 dark:border-hairline hover:bg-zinc-50 dark:hover:bg-surfaceHover transition flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs font-semibold truncate text-zinc-900 dark:text-zinc-100">${esc(w.title)}</div>
+            <div class="text-[11px] text-zinc-500 truncate mt-0.5">${esc(w.summary)}</div>
+          </div>
+          <span class="text-[10px] font-mono text-zinc-400 flex-shrink-0">${esc(w.date)}</span>
+        </button>
+      `).join('');
+      document.querySelectorAll('.ov-read-btn').forEach(b => b.addEventListener('click', () => openReader(b.dataset.read)));
+
+      // Cheat sheet quick access
+      document.getElementById('overviewCheatSheets').innerHTML = KB_ITEMS.slice(0, 4).map(k => `
+        <button data-copy-kb="${k.id}" class="ov-kb-btn text-left p-3 rounded-xl border border-zinc-200/80 dark:border-hairline hover:bg-zinc-50 dark:hover:bg-surfaceHover transition">
+          <div class="text-[10px] font-mono text-cyan-600 dark:text-cyan-400">${esc(k.category)}</div>
+          <div class="text-xs font-semibold mt-0.5 text-zinc-900 dark:text-zinc-100">${esc(k.title)}</div>
+          <div class="text-[10px] text-zinc-500 mt-1 font-mono">Click to copy snippet</div>
+        </button>
+      `).join('');
+      document.querySelectorAll('.ov-kb-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          const item = KB_ITEMS.find(x => x.id === b.dataset.copyKb);
+          if (item) copyToClipboard(item.code);
+        });
+      });
+    }
+
+    function renderRoadmap() {
+      const container = document.getElementById('roadmapContainer');
+      const tagColor = (t) => {
+        if (t === 'High ROI') return 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20';
+        if (t === 'Skim/1.5x') return 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20';
+        return 'text-cyan-600 dark:text-cyan-400 bg-cyan-500/10 border-cyan-500/20';
+      };
+
+      container.innerHTML = state.roadmap.map(mod => {
+        const done = mod.items.filter(i => i.done).length;
+        return `
+          <div class="bg-white dark:bg-surface border border-zinc-200 dark:border-hairline rounded-2xl overflow-hidden ${mod.open ? 'accordion-open' : ''}">
+            <button data-toggle="${mod.id}" class="rm-toggle w-full px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-zinc-50 dark:hover:bg-surfaceHover transition text-left">
+              <div class="flex items-center gap-3 min-w-0">
+                <svg class="accordion-chevron w-4 h-4 text-zinc-400 transition-transform duration-150 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                </svg>
+                <span class="text-sm font-semibold truncate">${esc(mod.title)}</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full border ${tagColor(mod.tag)}">${esc(mod.tag)}</span>
+              </div>
+              <span class="text-xs font-mono text-zinc-500 flex-shrink-0">${done}/${mod.items.length}</span>
+            </button>
+            <div class="accordion-content border-t border-zinc-100 dark:border-hairline divide-y divide-zinc-100 dark:divide-hairline">
+              ${mod.items.map(item => `
+                <div class="px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <label class="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
+                    <input type="checkbox" class="bento-check rm-check" data-mod="${mod.id}" data-item="${item.id}" ${item.done ? 'checked' : ''} />
+                    <span class="text-xs sm:text-sm ${item.done ? 'line-through text-zinc-400 dark:text-zinc-500' : 'text-zinc-800 dark:text-zinc-200'}">${esc(item.text)}</span>
+                  </label>
+                  <input type="text" data-mod="${mod.id}" data-item="${item.id}" value="${esc(item.note || '')}" placeholder="Add lab note..." class="rm-note sm:w-64 bg-zinc-50 dark:bg-obsidian border border-zinc-200 dark:border-hairline rounded-md px-2.5 py-1 text-[11px] font-mono text-zinc-700 dark:text-zinc-300 placeholder-zinc-400 focus:outline-none focus:border-cyan-500" />
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.rm-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const m = state.roadmap.find(x => x.id === btn.dataset.toggle);
+          m.open = !m.open;
+          saveState();
+          renderRoadmap();
+        });
+      });
+      container.querySelectorAll('.rm-check').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const m = state.roadmap.find(x => x.id === e.target.dataset.mod);
+          const i = m.items.find(x => x.id === e.target.dataset.item);
+          i.done = e.target.checked;
+          saveState();
+          renderOverview();
+          renderRoadmap();
+        });
+      });
+      container.querySelectorAll('.rm-note').forEach(inp => {
+        inp.addEventListener('change', (e) => {
+          const m = state.roadmap.find(x => x.id === e.target.dataset.mod);
+          const i = m.items.find(x => x.id === e.target.dataset.item);
+          i.note = e.target.value;
+          saveState();
+        });
+      });
+    }
+
+    document.getElementById('expandAllBtn').addEventListener('click', () => {
+      state.roadmap.forEach(m => m.open = true);
+      saveState();
+      renderRoadmap();
+    });
+    document.getElementById('collapseAllBtn').addEventListener('click', () => {
+      state.roadmap.forEach(m => m.open = false);
+      saveState();
+      renderRoadmap();
+    });
+
+    function renderKB() {
+      const cats = ['All', 'Active Directory', 'Nmap', 'Linux PrivEsc', 'PowerShell'];
+      document.getElementById('kbFilters').innerHTML = cats.map(c => `
+        <button data-cat="${c}" class="kb-cat px-3 py-1 rounded-full text-xs font-mono border transition ${activeKbCategory === c ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 border-transparent' : 'bg-white dark:bg-surface text-zinc-500 border-zinc-200 dark:border-hairline hover:text-zinc-900 dark:hover:text-zinc-100'}">
+          ${c}
+        </button>
+      `).join('');
+      document.querySelectorAll('.kb-cat').forEach(b => b.addEventListener('click', () => {
+        activeKbCategory = b.dataset.cat;
+        renderKB();
+      }));
+
+      const list = activeKbCategory === 'All' ? KB_ITEMS : KB_ITEMS.filter(k => k.category === activeKbCategory);
+      document.getElementById('kbGrid').innerHTML = list.map(k => `
+        <div class="bg-white dark:bg-surface border border-zinc-200 dark:border-hairline rounded-2xl p-5 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <h3 class="text-sm font-semibold">${esc(k.title)}</h3>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-hairline">${esc(k.category)}</span>
+            </div>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400">${esc(k.desc)}</p>
+          </div>
+          <div class="relative bg-zinc-50 dark:bg-obsidian border border-zinc-200 dark:border-hairline rounded-xl p-3.5 overflow-x-auto">
+            <button data-copy="${k.id}" class="kb-copy-btn absolute top-2 right-2 px-2 py-1 text-[10px] font-mono rounded-md bg-white dark:bg-surface border border-zinc-200 dark:border-hairline hover:border-cyan-500 transition">
+              Copy
+            </button>
+            <pre class="text-xs font-mono text-zinc-800 dark:text-zinc-200 leading-relaxed pr-12"><code>${esc(k.code)}</code></pre>
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.kb-copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = KB_ITEMS.find(x => x.id === btn.dataset.copy);
+          if (!item) return;
+          copyToClipboard(item.code);
+          btn.textContent = 'Copied!';
+          setTimeout(() => btn.textContent = 'Copy', 1500);
+        });
+      });
+    }
+
+    function renderWriteups() {
+      document.getElementById('writeupsGrid').innerHTML = state.writeups.map(w => `
+        <article class="bg-white dark:bg-surface border border-zinc-200 dark:border-hairline hover:border-zinc-400 dark:hover:border-zinc-600 rounded-2xl p-5 flex flex-col justify-between transition">
+          <div class="space-y-2">
+            <div class="flex flex-wrap gap-1.5">
+              ${(w.tags || []).map(t => `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-hairline">${esc(t)}</span>`).join('')}
+            </div>
+            <h3 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">${esc(w.title)}</h3>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">${esc(w.summary)}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-zinc-100 dark:border-hairline flex items-center justify-between">
+            <span class="text-[10px] font-mono text-zinc-400">${esc(w.date)}</span>
+            <button data-read="${w.id}" class="wu-read-btn text-xs font-mono text-cyan-600 dark:text-cyan-400 hover:underline">Read →</button>
+          </div>
+        </article>
+      `).join('');
+      document.querySelectorAll('.wu-read-btn').forEach(b => b.addEventListener('click', () => openReader(b.dataset.read)));
+    }
+
+    function renderLogs() {
+      document.getElementById('studyLogTableBody').innerHTML = state.logs.map((l, idx) => `
+        <tr class="hover:bg-zinc-50 dark:hover:bg-surfaceHover/50 transition">
+          <td class="px-5 py-3 font-mono text-zinc-500 whitespace-nowrap">${esc(l.date)}</td>
+          <td class="px-5 py-3 font-medium text-zinc-900 dark:text-zinc-100 whitespace-nowrap">${esc(l.topic)}</td>
+          <td class="px-5 py-3 font-mono text-right text-emerald-600 dark:text-emerald-400">${esc(l.hours)}</td>
+          <td class="px-5 py-3 text-zinc-600 dark:text-zinc-400">${esc(l.takeaway)}</td>
+          <td class="px-5 py-3 text-right">
+            <button data-del-log="${idx}" class="del-log-btn text-zinc-400 hover:text-rose-500 text-[11px] font-mono">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+      document.querySelectorAll('.del-log-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.logs.splice(Number(b.dataset.delLog), 1);
+          saveState();
+          renderOverview();
+          renderLogs();
+        });
+      });
+    }
+
+    // ==================== FOCUS TIMER ====================
+    let timerMinutes = 25;
+    let timerSeconds = 25 * 60;
+    let timerInterval = null;
+
+    function updateTimerDisplay() {
+      const m = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+      const s = (timerSeconds % 60).toString().padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+    }
+
+    document.querySelectorAll('.timer-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        document.getElementById('timerToggleBtn').textContent = 'Start Focus';
+        timerMinutes = Number(btn.dataset.min);
+        timerSeconds = timerMinutes * 60;
+        updateTimerDisplay();
+        document.getElementById('timerStatus').textContent = `Set to ${timerMinutes} min focus`;
+        document.querySelectorAll('.timer-preset').forEach(b => {
+          b.className = 'timer-preset px-2 py-0.5 text-[11px] font-mono rounded-md text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200';
+        });
+        btn.className = 'timer-preset px-2 py-0.5 text-[11px] font-mono rounded-md bg-white dark:bg-surface text-zinc-900 dark:text-zinc-100 shadow-sm';
+      });
+    });
+
+    document.getElementById('timerToggleBtn').addEventListener('click', (e) => {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        e.target.textContent = 'Resume Focus';
+        document.getElementById('timerStatus').textContent = 'Paused';
+      } else {
+        e.target.textContent = 'Pause';
+        document.getElementById('timerStatus').textContent = 'Focusing on lab work...';
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerDisplay();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            e.target.textContent = 'Start Focus';
+            document.getElementById('timerStatus').textContent = 'Session complete! Click + Log.';
+            toast('Focus session finished!');
+          }
+        }, 1000);
+      }
+    });
+
+    document.getElementById('timerResetBtn').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = timerMinutes * 60;
+      updateTimerDisplay();
+      document.getElementById('timerToggleBtn').textContent = 'Start Focus';
+      document.getElementById('timerStatus').textContent = 'Ready for deep lab work';
+    });
+
+    document.getElementById('timerLogBtn').addEventListener('click', () => {
+      const hrs = Number((timerMinutes / 60).toFixed(2));
+      const today = new Date().toISOString().split('T')[0];
+      state.logs.unshift({
+        date: today,
+        topic: `Focus Session (${timerMinutes}m)`,
+        hours: hrs,
+        takeaway: 'Logged directly from Command Center timer.'
+      });
+      state.heatmap[state.heatmap.length - 1] = Math.min(3, (state.heatmap[state.heatmap.length - 1] || 0) + 1);
+      saveState();
+      renderOverview();
+      renderLogs();
+      toast(`Logged ${hrs} hrs to Study Log`);
+    });
+
+    // ==================== MODALS & FORMS ====================
+    function openReader(id) {
+      const w = state.writeups.find(x => x.id === id);
+      if (!w) return;
+      document.getElementById('readerTitle').textContent = w.title;
+      document.getElementById('readerDate').textContent = `Published: ${w.date}`;
+      document.getElementById('readerSummary').textContent = w.summary;
+      document.getElementById('readerContent').textContent = w.content;
+      document.getElementById('readerTags').innerHTML = (w.tags || []).map(t => `<span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-hairline">${esc(t)}</span>`).join('');
+      const modal = document.getElementById('readWuModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    document.getElementById('closeReadWuBtn').addEventListener('click', () => {
+      document.getElementById('readWuModal').classList.add('hidden');
+      document.getElementById('readWuModal').classList.remove('flex');
+    });
+
+    const addWuModal = document.getElementById('addWuModal');
+    document.getElementById('openAddWuBtn').addEventListener('click', () => {
+      document.getElementById('wuDate').valueAsDate = new Date();
+      addWuModal.classList.remove('hidden');
+      addWuModal.classList.add('flex');
+    });
+    ['closeAddWuBtn', 'cancelAddWuBtn'].forEach(id => {
+      document.getElementById(id).addEventListener('click', () => {
+        addWuModal.classList.add('hidden');
+        addWuModal.classList.remove('flex');
+      });
+    });
+
+    document.getElementById('addWuForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const tags = document.getElementById('wuTags').value.split(',').map(s => s.trim()).filter(Boolean);
+      state.writeups.unshift({
+        id: 'wu-' + Date.now(),
+        title: document.getElementById('wuTitle').value.trim(),
+        date: document.getElementById('wuDate').value,
+        tags: tags.length ? tags : ['Lab'],
+        summary: document.getElementById('wuSummary').value.trim(),
+        content: document.getElementById('wuContent').value.trim()
+      });
+      saveState();
+      renderOverview();
+      renderWriteups();
+      e.target.reset();
+      addWuModal.classList.add('hidden');
+      addWuModal.classList.remove('flex');
+      toast('Write-up published');
+    });
+
+    document.getElementById('logDate').valueAsDate = new Date();
+    document.getElementById('studyLogForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.logs.unshift({
+        date: document.getElementById('logDate').value,
+        topic: document.getElementById('logTopic').value.trim(),
+        hours: parseFloat(document.getElementById('logHours').value),
+        takeaway: document.getElementById('logTakeaway').value.trim()
+      });
+      state.heatmap[state.heatmap.length - 1] = Math.min(3, (state.heatmap[state.heatmap.length - 1] || 0) + 1);
+      saveState();
+      renderOverview();
+      renderLogs();
+      e.target.reset();
+      document.getElementById('logDate').valueAsDate = new Date();
+      toast('Study session logged');
+    });
+
+    // ==================== CTRL+K GLOBAL SEARCH ====================
+    const searchModal = document.getElementById('searchModal');
+    const searchInput = document.getElementById('globalSearchInput');
+
+    function openSearch() {
+      searchModal.classList.remove('hidden');
+      searchModal.classList.add('flex');
+      searchInput.value = '';
+      renderSearchResults('');
+      setTimeout(() => searchInput.focus(), 50);
+    }
+    function closeSearch() {
+      searchModal.classList.add('hidden');
+      searchModal.classList.remove('flex');
+    }
+
+    document.getElementById('openSearchBtn').addEventListener('click', openSearch);
+    document.getElementById('closeSearchBtn').addEventListener('click', closeSearch);
+    searchModal.addEventListener('click', (e) => { if (e.target === searchModal) closeSearch(); });
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openSearch();
+      } else if (e.key === 'Escape') {
+        closeSearch();
+      }
+    });
+
+    function renderSearchResults(q) {
+      const term = q.trim().toLowerCase();
+      const results = [];
+      state.roadmap.forEach(m => {
+        m.items.forEach(i => {
+          if (!term || i.text.toLowerCase().includes(term) || m.title.toLowerCase().includes(term)) {
+            results.push({ type: 'PEH Task', title: i.text, sub: m.title, action: () => switchView('roadmap') });
+          }
+        });
+      });
+      KB_ITEMS.forEach(k => {
+        if (!term || k.title.toLowerCase().includes(term) || k.code.toLowerCase().includes(term)) {
+          results.push({ type: 'Cheat Sheet', title: k.title, sub: k.category, action: () => { switchView('kb'); copyToClipboard(k.code); } });
+        }
+      });
+      state.writeups.forEach(w => {
+        if (!term || w.title.toLowerCase().includes(term) || w.summary.toLowerCase().includes(term)) {
+          results.push({ type: 'Write-Up', title: w.title, sub: w.date, action: () => openReader(w.id) });
+        }
+      });
+
+      const box = document.getElementById('searchResults');
+      if (!results.length) {
+        box.innerHTML = `<div class="p-6 text-center text-xs text-zinc-500">No results for "${esc(q)}"</div>`;
+        return;
+      }
+      box.innerHTML = results.slice(0, 8).map((r, i) => `
+        <button data-sr="${i}" class="sr-btn w-full text-left px-3 py-2.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-surfaceHover flex items-center justify-between gap-3 transition">
+          <div class="min-w-0">
+            <div class="text-xs font-medium truncate text-zinc-900 dark:text-zinc-100">${esc(r.title)}</div>
+            <div class="text-[10px] font-mono text-zinc-500 truncate">${esc(r.sub)}</div>
+          </div>
+          <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500 flex-shrink-0">${r.type}</span>
+        </button>
+      `).join('');
+      box.querySelectorAll('.sr-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          results[Number(btn.dataset.sr)].action();
+          closeSearch();
+        });
+      });
+    }
+    searchInput.addEventListener('input', (e) => renderSearchResults(e.target.value));
+
+    // Reset all demo data
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      renderAll();
+      toast('Demo data restored');
+    });
+
+    function renderAll() {
+      renderOverview();
+      renderRoadmap();
+      renderKB();
+      renderWriteups();
+      renderLogs();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
