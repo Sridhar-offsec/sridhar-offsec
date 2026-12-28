@@ -477,7 +477,7 @@
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-mono px-3.5 py-2 rounded-lg shadow-lg"></div>
 
   <script>
-    const STORAGE_KEY = 'sridhar_bento_offsec_v1';
+    const STORAGE_KEY = 'sridhar_bento_offsec_v2';
     const THEME_KEY = 'sridhar_bento_theme';
 
     const KB_ITEMS = [
@@ -519,6 +519,8 @@
     ];
 
     function buildDefaultHeatmap() {
+  return Array(84).fill(0);
+}
       // 84 days (12 weeks) realistic activity pattern
       const arr = [];
       for (let i = 0; i < 84; i++) {
@@ -615,7 +617,7 @@
           ]
         }
       ],
-      writeups: [
+      writeups: [],
         {
           id: 'wu-1',
           title: 'PEH Active Directory Lab Build',
@@ -633,7 +635,7 @@
           content: `## Command\nsudo responder -I eth0 -dwv\n\n## Observation\nWhen DNS fails to resolve a mistyped share, Windows broadcasts an LLMNR query. Responder replies and captures the NTLMv2 challenge/response.\n\n## Mitigation (GPO)\nComputer Configuration > Administrative Templates > Network > DNS Client > Turn off multicast name resolution = Enabled.`
         }
       ],
-      logs: [
+      logs: []
         { date: '2026-12-28', topic: 'PEH AD Lab: Responder & LLMNR', hours: 1.5, takeaway: 'Captured NTLMv2 hash; documented GPO hardening steps.' },
         { date: '2026-12-26', topic: 'AD Lab DC & Workstations', hours: 2.0, takeaway: 'Built isolated virtual network with AD DS.' },
         { date: '2026-12-24', topic: 'Nmap & Enumeration Refresh', hours: 1.0, takeaway: 'Reviewed -p- -sC -sV workflow.' }
@@ -773,12 +775,12 @@
         return Math.min(100, Math.round(base + (s.d / s.t) * (100 - base)));
       };
       const meterList = [
-        { label: 'Active Directory', val: calc(35, 'ad'), color: 'bg-emerald-500' },
-        { label: 'Networking & Linux', val: calc(45, 'net'), color: 'bg-cyan-500' },
-        { label: 'Enumeration', val: calc(30, 'enum'), color: 'bg-sky-500' },
-        { label: 'Web App Basics', val: calc(15, 'web'), color: 'bg-zinc-500 dark:bg-zinc-400' },
-        { label: 'Reporting', val: Math.min(100, 25 + state.writeups.length * 15), color: 'bg-teal-500' }
-      ];
+  { label: 'Active Directory', val: calc(0, 'ad'), color: 'bg-emerald-500' },
+  { label: 'Networking & Linux', val: calc(0, 'net'), color: 'bg-cyan-500' },
+  { label: 'Enumeration', val: calc(0, 'enum'), color: 'bg-sky-500' },
+  { label: 'Web App Basics', val: calc(0, 'web'), color: 'bg-zinc-500 dark:bg-zinc-400' },
+  { label: 'Reporting', val: Math.min(100, state.writeups.length * 15), color: 'bg-teal-500' }
+];
       document.getElementById('overviewSkills').innerHTML = meterList.map(m => `
         <div>
           <div class="flex justify-between text-xs mb-1">
