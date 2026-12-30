@@ -1,9 +1,27 @@
 {
-  "last_updated": "2026-12-30 13:36 UTC",
+  "last_updated": "2026-12-30 23:14 UTC",
   "github": {
-    "error": "HTTP Error 403: rate limit exceeded"
+    "public_repos": 4,
+    "followers": 0,
+    "profile_url": "https://github.com/Sridhar-offsec"
   },
-  "recent_events": [],
+  "recent_events": [
+    {
+      "type": "PushEvent",
+      "repo": "Sridhar-offsec/sridhar-offsec",
+      "date": "2026-12-28"
+    },
+    {
+      "type": "PushEvent",
+      "repo": "Sridhar-offsec/sridhar-offsec",
+      "date": "2026-12-28"
+    },
+    {
+      "type": "PushEvent",
+      "repo": "Sridhar-offsec/sridhar-offsec",
+      "date": "2026-12-28"
+    }
+  ],
   "tryhackme": {
     "note": "Ready for badge/public profile link"
   },
